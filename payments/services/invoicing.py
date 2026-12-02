@@ -122,6 +122,9 @@ def create_invoice(business: Business, *, amount: int, customer: Customer | None
         raise InvoiceError("The smallest invoice is ₦100")
     if business.status == Business.Status.SUSPENDED:
         raise InvoiceError("This business is suspended. Contact Landed support.")
+    if not business.can_receive_payments:
+        # otherwise the customer gets an invoice they can't pay
+        raise InvoiceError("Add the bank account you want to be paid into first. It takes a minute.")
     locked = Business.objects.select_for_update().get(pk=business.pk)
     number = locked.next_invoice_number
     locked.next_invoice_number = number + 1
@@ -153,7 +156,8 @@ def pay_account(inv: Invoice, amount: int | None = None) -> VirtualAccount:
         raise InvoiceError("This invoice is not open for payment")
     b = inv.business
     if not b.can_receive_payments:
-        raise InvoiceError(f"{b.name} can't take payments yet. Please contact them.")
+        raise InvoiceError(f"{b.name} hasn't finished setting up payments yet, so this invoice can't be paid right now. "
+                           "Please contact them, and don't send money to any other account in the meantime.")
     amount = inv.balance if amount is None else amount
     if amount < MIN_INVOICE or amount > inv.balance:
         raise InvoiceError(f"Enter an amount between ₦100 and the balance")

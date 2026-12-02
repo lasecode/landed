@@ -140,8 +140,18 @@ def test_cannot_pay_seller_without_payout(db):
     from .conftest import make_seller
 
     b, _ = make_seller(phone="08030000099", payout=False)
-    inv = create_invoice(b, amount=500_000, customer=None)
-    with pytest.raises(InvoiceError):
+    # no invoices until the payout account is added
+    with pytest.raises(InvoiceError, match="Add the bank account"):
+        create_invoice(b, amount=500_000, customer=None)
+    # an older invoice whose payout was later removed: the pay page refuses and warns the customer
+    from accounts.models import Business as B
+
+    B.objects.filter(pk=b.pk).update(status=B.Status.ACTIVE, subaccount_code="ACCT_x")
+    b.refresh_from_db()
+    inv = create_invoice(b, amount=500_000, customer=None, send=False)
+    B.objects.filter(pk=b.pk).update(subaccount_code="", status=B.Status.SETUP)
+    inv.refresh_from_db()
+    with pytest.raises(InvoiceError, match="don't send money to any other account"):
         pay_account(inv)
 
 

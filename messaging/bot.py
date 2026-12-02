@@ -333,7 +333,19 @@ def handle(user, text: str) -> str:
     return _reset(s)
 
 
+def _needs_payout(b) -> str | None:
+    if b.can_receive_payments:
+        return None
+    from .notify import dashboard_url
+
+    return ("Before you send invoices, add the bank account you want to be paid into. It takes a minute:\n"
+            + dashboard_url("payout_setup") + BACK)
+
+
 def _start_invoice(s, b) -> str:
+    stop = _needs_payout(b)
+    if stop:
+        return stop
     recent = _recent_customers(b)
     _go(s, "inv_who", ids=[c.pk for c in recent])
     if not recent:
@@ -372,6 +384,9 @@ def _screen_customers(s, b) -> str:
 
 def _quick_invoice(s, user, raw: str) -> str:
     b = user.business
+    stop = _needs_payout(b)
+    if stop:
+        return stop
     p = parse_invoice(raw)
     if not p:
         return "I couldn't read that. Reply *1* from the menu and I'll walk you through it." + BACK

@@ -81,3 +81,16 @@ def test_session_expires(seller):
     handle(u, "1")
     BotSession.objects.filter(phone=u.phone).update(updated_at=timezone.now() - timedelta(minutes=30))
     assert "Today so far" in handle(u, "2")  # back at the main menu, 2 = today
+
+
+def test_bot_new_invoice_needs_payout_account(db):
+    from payments.models import Invoice
+
+    from .conftest import make_seller
+
+    b, u = make_seller(phone="08030000098", payout=False)
+    handle(u, "menu")
+    r = handle(u, "1")
+    assert "add the bank account you want to be paid into" in r and "/app/setup/payout/" in r
+    assert "add the bank account" in handle(u, "invoice Tunde 45000 rice")
+    assert Invoice.objects.count() == 0

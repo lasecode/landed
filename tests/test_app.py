@@ -241,3 +241,13 @@ def test_paystack_errors_never_leak_key():
     with pytest.raises(ProviderError) as e:
         p.list_banks()
     assert "SECRET" not in str(e.value) and "Invalid key" in str(e.value)
+
+
+def test_new_invoice_panel_asks_for_payout_first(db):
+    from .conftest import make_seller
+
+    b, u = make_seller(phone="08030000097", payout=False)
+    c = Client()
+    c.force_login(u)
+    html = c.get("/app/invoices/new/").content.decode()
+    assert "Add your payout account first" in html and "inv-form" not in html
