@@ -3,6 +3,10 @@
 <aside class="drawer" role="dialog" aria-modal="true" aria-label="New invoice">
   <div class="drawer-head"><div><h2>New invoice</h2><div class="muted small" style="margin-top:2px">Your customer gets a link to pay by bank transfer.</div></div>
     <button class="x" data-close aria-label="Close">{% icon "x" %}</button></div>
+  {% if not business.can_receive_payments %}
+  <div class="drawer-body"><div class="banner"><span>{% icon "bank" %}</span><p><b>Add your payout account first.</b> Customers can't pay an invoice until Landed knows where to send your money. It takes a minute.</p>
+    {% if request.user.is_owner %}<a class="btn sm primary" href="{% url 'payout_setup' %}">Set up payouts</a>{% endif %}</div></div>
+  {% else %}
   <form class="drawer-body form" id="inv-form" hx-post="{% url 'invoice_new' %}" hx-target="#drawer">
     {% if errors %}<div class="error">{{ errors|join:" " }}</div>{% endif %}
     <div class="field">
@@ -23,4 +27,5 @@
     <label class="check"><input type="checkbox" name="send" checked> <span>Send it to the customer on WhatsApp (if we have their number)</span></label>
   </form>
   <div class="drawer-foot"><button class="btn" data-close>Cancel</button><button class="btn primary" form="inv-form">Create invoice</button></div>
+  {% endif %}
 </aside>
