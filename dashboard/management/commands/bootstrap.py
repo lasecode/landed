@@ -43,10 +43,8 @@ class Command(BaseCommand):
             except Exception as e:  # never block startup
                 self.stdout.write(f"FLOW crashed: {type(e).__name__}: {e}")
         if os.getenv("RESET_FOR_LIVE") == "1":
-            try:
-                call_command("reset_for_live")
-            except Exception as e:  # never block startup
-                self.stdout.write(f"RESET_FOR_LIVE crashed: {type(e).__name__}: {e}")
+            # one-off and destructive: never run it on every start (it wiped live payout accounts)
+            self.stdout.write("RESET_FOR_LIVE is set but ignored at startup. Run `python manage.py reset_for_live` by hand.")
         if os.getenv("WA_PING"):
             try:
                 call_command("wa_ping")
