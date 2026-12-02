@@ -17,6 +17,7 @@
   <div class="auth-main"><div class="auth-card">
     <div class="auth-mobile-head"><span class="pill-logo"><img src="{% static 'img/landed-wordmark.png' %}" alt="Landed" width="207" height="60"></span>
       <button class="theme-btn" data-theme-toggle aria-label="Switch light or dark mode"><span class="sun">{% icon "sun" %}</span><span class="moon">{% icon "moon" %}</span></button></div>
+    {% for m in messages %}<div class="flash {% if m.tags == 'error' %}error{% endif %}">{{ m }}</div>{% endfor %}
     {% block card %}{% endblock %}
   </div></div>
 </div>
