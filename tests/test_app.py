@@ -162,8 +162,8 @@ def test_whatsapp_bot_end_to_end(seller):
     wa("2348030000001", "today")
     assert "Today so far" in sent()[-1][2][0]
     n = len(sent())
-    wa("2348099999999", "today")
-    assert len(sent()) == n
+    wa("2348099999999", "today")  # a stranger gets a short intro, not the seller menu
+    assert len(sent()) == n + 1 and "Reply *join*" in sent()[-1][2][0]
 
 
 # ---------- Paystack adapter against a fake Paystack ----------

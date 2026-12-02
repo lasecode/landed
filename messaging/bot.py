@@ -146,6 +146,11 @@ def handle(user, text: str) -> str:
     # always-available words
     if low in {"menu", "hi", "hello", "start", "help", "0", "#", "*", "home"}:
         return _reset(s)
+    if low in {"web", "login", "log in", "dashboard", "link"}:
+        from accounts.links import login_link
+
+        return ("Here's your one-tap login link for the Landed dashboard. It works once and expires in 15 minutes. "
+                "Don't share it.\n\n" + login_link(user) + BACK)
     if low == "today":
         _go(s, "menu")
         return _today(b) + BACK

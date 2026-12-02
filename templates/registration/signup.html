@@ -5,6 +5,8 @@
 <form method="post" class="form">{% csrf_token %}
   <div><p style="font-family:var(--serif);font-weight:800;color:var(--muted)"><span style="color:var(--brand)">01</span> / 02</p>
     <h1 style="margin-top:6px">Create your account</h1><p class="muted" style="margin-top:6px">No CAC needed. You'll add the account you want to be paid into next.</p></div>
+  {% if wa_signup_url %}<a class="btn block" href="{{ wa_signup_url }}" target="_blank" rel="noopener" style="background:#0A0A0A;border-color:#0A0A0A;color:#FFFFFF">{% icon "chat" %}Set up on WhatsApp instead</a>
+  <p class="muted small" style="text-align:center">or fill this in</p>{% endif %}
   {% for f in form %}{% include "registration/_field.html" %}{% endfor %}
   <button class="btn primary block">Continue {% icon "arrow" %}</button>
   <p class="muted small" style="text-align:center">By continuing you agree to Landed's terms. Already have an account? <a class="link" href="{% url 'login' %}">Log in</a></p>

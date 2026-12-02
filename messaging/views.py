@@ -23,7 +23,14 @@ def handle_inbound(phone: str, text: str) -> str | None:
     WhatsAppContact.objects.update_or_create(phone=phone, defaults={"last_inbound_at": timezone.now()})
     user = User.objects.filter(phone=phone, is_active=True, business__isnull=False).select_related("business").first()
     if not user:
-        return None  # customers replying, unknown numbers: no auto-reply
+        # not a seller yet: maybe someone signing up on WhatsApp, maybe a customer replying
+        from . import onboard
+
+        with transaction.atomic():
+            reply = onboard.handle(phone, text)
+            if reply:
+                notify.queue(None, phone, "text", [reply])
+        return reply
     with transaction.atomic():
         reply = bot.handle(user, text)
         notify.queue(user.business, phone, "text", [reply])
