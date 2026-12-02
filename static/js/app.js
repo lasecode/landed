@@ -20,6 +20,13 @@
     if (e.target.closest("[data-close]")) closeDrawer();
     const c = e.target.closest("[data-copy]");
     if (c) { navigator.clipboard?.writeText(c.dataset.copy).then(() => toast("Copied"), () => toast("Couldn't copy")); }
+    const t = e.target.closest("[data-theme-toggle]");
+    if (t) {
+      const root = document.documentElement;
+      const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      root.dataset.theme = dark ? "light" : "dark";
+      try { localStorage.setItem("landed-theme", root.dataset.theme); } catch (err) {}
+    }
     const m = e.target.closest("[data-menu]");
     if (m) document.querySelector(".side")?.classList.toggle("open");
   });

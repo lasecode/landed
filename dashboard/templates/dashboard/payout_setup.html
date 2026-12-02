@@ -1,14 +1,18 @@
-{% extends "app.html" %}{% load landed %}{% block title %}Payouts{% endblock %}
+{% extends "app.html" %}{% load landed %}{% block title %}Payout account{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>Where should we send your money?</h1>
-  <p>When a customer pays, Paystack sends your share straight to this account. Landed never holds your money. A personal account is fine, including Moniepoint, OPay and Kuda.</p></div></div>
-<section class="panel" style="max-width:560px">
-  <form method="post" class="form panel-body" style="padding-top:20px">{% csrf_token %}
-    {% if business.payout_account_name %}<div class="callout blue"><div class="small">Currently paying out to <b>{{ business.payout_account_name }}</b>, {{ business.payout_bank_name }} {{ business.payout_account_number }}.</div></div>{% endif %}
+<div class="page-head"><div>
+  {% if not business.can_receive_payments %}<p style="font-family:var(--serif);font-weight:800;color:var(--muted)"><span style="color:var(--brand)">02</span> / 02</p>{% endif %}
+  <h1>Where should your money land?</h1>
+  <p>When a customer pays, Paystack sends your share straight to this account. Landed never holds your money. A personal account is fine, including OPay, PalmPay, Moniepoint and Kuda.</p></div></div>
+<div class="money-path" aria-label="How money moves"><span>Customer</span><i></i><span>Landed</span><i></i><span class="to">Your bank</span></div>
+<section class="panel" style="max-width:600px">
+  <form method="post" class="form panel-body" style="padding-top:22px">{% csrf_token %}
+    {% if business.payout_account_name %}<div class="ticket"><div class="small" style="font-weight:700;display:flex;align-items:center;gap:6px">{% icon "check" 16 %}Checked with {{ business.payout_bank_name|bank_short }}</div>
+      <b>{{ business.payout_account_name }}</b><div class="small">Currently paying out to {{ business.payout_bank_name|bank_short }} ••{{ business.payout_account_number|slice:"-4:" }}</div></div>{% endif %}
     {% with f=form.bank_code %}{% include "registration/_field.html" %}{% endwith %}
     {% with f=form.account_number %}{% include "registration/_field.html" %}{% endwith %}
-    <p class="muted small">We check the account name with the bank before saving. Use an account in your own name.</p>
-    <div><button class="btn primary">Check and save</button></div>
+    <p class="muted small" style="display:flex;gap:8px;align-items:flex-start">{% icon "check" 16 %}We check the account name with the bank before saving. Landed never asks for your PIN or BVN.</p>
+    <div><button class="btn primary">Check and save {% icon "arrow" %}</button></div>
   </form>
 </section>
 {% endblock %}
