@@ -45,6 +45,11 @@ class Command(BaseCommand):
         if os.getenv("RESET_FOR_LIVE") == "1":
             # one-off and destructive: never run it on every start (it wiped live payout accounts)
             self.stdout.write("RESET_FOR_LIVE is set but ignored at startup. Run `python manage.py reset_for_live` by hand.")
+        if os.getenv("WA_TEMPLATE_WABA"):
+            try:
+                call_command("wa_templates")
+            except Exception as e:  # never block startup
+                self.stdout.write(f"WA_TEMPLATES crashed: {type(e).__name__}: {e}")
         if os.getenv("WA_PING"):
             try:
                 call_command("wa_ping")
