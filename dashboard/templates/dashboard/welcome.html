@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load landed static %}{% block title %}You're in{% endblock %}
+{% block body %}
+<main class="welcome"><div class="welcome-in">
+  <span class="pill-logo"><img src="{% static 'img/landed-wordmark.png' %}" alt="Landed" width="207" height="60"></span>
+  <div style="height:24px"></div>
+  <h1>You're<br>in.</h1>
+  <p class="lead">{{ business.name }} is ready. Every payment is confirmed by the bank. No more fake alerts.</p>
+  <div class="receipt">
+    <div><span>Money goes to</span><b>{{ business.payout_bank_name|bank_short }} ••{{ business.payout_account_number|slice:"-4:" }}</b></div>
+    <div><span>Account name</span><b>{{ business.payout_account_name }}</b></div>
+    <hr>
+    <div><span>Landed fee</span><b style="font-family:var(--serif);color:#15803D">{{ fee }}% only when paid</b></div>
+  </div>
+  <a class="btn dark" href="{% url 'overview' %}?new=1">Send your first invoice {% icon "arrow" %}</a>
+  <a class="btn line" href="{% url 'overview' %}">Go to my dashboard</a>
+  <p style="text-align:center;font-weight:600;font-size:14px">Tip: send <b style="background:#0A0A0A;color:#22C55E;padding:1px 6px;border-radius:6px">menu</b> to Landed on WhatsApp any time.</p>
+</div></main>
+{% endblock %}

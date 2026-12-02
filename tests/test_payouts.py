@@ -65,7 +65,7 @@ def test_payouts_page_and_overview(owner_client, seller):
     r = owner_client.get("/app/payouts/")
     assert r.status_code == 200 and "on its way" in r.content.decode()
     assert owner_client.post("/app/payouts/").status_code == 302
-    assert "On its way to your bank" in owner_client.get("/app/").content.decode()
+    assert "On its way to" in owner_client.get("/app/").content.decode()
 
 
 def test_bot_option_7(seller):

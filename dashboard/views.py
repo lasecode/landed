@@ -155,15 +155,28 @@ def payout_setup(request):
     form = PayoutForm(request.POST or None, banks=banks,
                       initial={"bank_code": b.payout_bank_code, "account_number": b.payout_account_number})
     if request.method == "POST" and form.is_valid():
+        first = not b.subaccount_code
         try:
             set_payout_account(b, bank_code=form.cleaned_data["bank_code"],
                                account_number=form.cleaned_data["account_number"])
         except InvoiceError as e:
             form.add_error("account_number", str(e))
         else:
+            if first:
+                return redirect("welcome")
             messages.success(request, f"Payouts will go to {b.payout_account_name}, {b.payout_bank_name}.")
             return redirect("overview")
     return render(request, "dashboard/payout_setup.html", {"form": form})
+
+
+@seller_required
+def welcome(request):
+    from payments.services.invoicing import fee_percent
+
+    b = request.user.business
+    if not b.can_receive_payments:
+        return redirect("payout_setup")
+    return render(request, "dashboard/welcome.html", {"fee": f"{fee_percent(b):g}"})
 
 
 # ---------- invoices ----------

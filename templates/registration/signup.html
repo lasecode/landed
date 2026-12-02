@@ -1,9 +1,12 @@
-{% extends "registration/auth_base.html" %}{% block title %}Create your account{% endblock %}
+{% extends "registration/auth_base.html" %}{% load landed %}{% block title %}Create your account{% endblock %}
+{% block side_title %}Let's get<br>you paid.{% endblock %}
+{% block side_text %}Free to start. You pay 1% only when money lands.{% endblock %}
 {% block card %}
 <form method="post" class="form">{% csrf_token %}
-  <div><h1>Create your account</h1><p class="muted" style="margin-top:4px">No CAC needed. You'll add the bank account you want to be paid into next.</p></div>
+  <div><p style="font-family:var(--serif);font-weight:800;color:var(--muted)"><span style="color:var(--brand)">01</span> / 02</p>
+    <h1 style="margin-top:6px">Create your account</h1><p class="muted" style="margin-top:6px">No CAC needed. You'll add the account you want to be paid into next.</p></div>
   {% for f in form %}{% include "registration/_field.html" %}{% endfor %}
-  <button class="btn primary block">Create account</button>
-  <p class="muted small" style="text-align:center">Already have an account? <a class="link" href="{% url 'login' %}">Sign in</a></p>
+  <button class="btn primary block">Continue {% icon "arrow" %}</button>
+  <p class="muted small" style="text-align:center">By continuing you agree to Landed's terms. Already have an account? <a class="link" href="{% url 'login' %}">Log in</a></p>
 </form>
 {% endblock %}

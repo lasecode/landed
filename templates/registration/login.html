@@ -1,11 +1,12 @@
-{% extends "registration/auth_base.html" %}{% block title %}Sign in{% endblock %}
+{% extends "registration/auth_base.html" %}{% load landed %}{% block title %}Log in{% endblock %}
 {% block card %}
 <form method="post" class="form">{% csrf_token %}
-  <div><h1>Welcome back</h1><p class="muted" style="margin-top:4px">Sign in with your phone number.</p></div>
+  <div><h1>Log in</h1><p class="muted" style="margin-top:6px">Use the phone number you signed up with.</p></div>
   {% if form.non_field_errors %}<div class="error">{{ form.non_field_errors|join:" " }}</div>{% endif %}
   {% with f=form.username %}{% include "registration/_field.html" %}{% endwith %}
   {% with f=form.password %}{% include "registration/_field.html" %}{% endwith %}
-  <button class="btn primary block">Sign in</button>
-  <p class="muted small" style="text-align:center">New here? <a class="link" href="{% url 'signup' %}">Create an account</a> · <a class="link" href="{% url 'password_reset' %}">Forgot password?</a></p>
+  <a class="link" style="align-self:flex-end" href="{% url 'password_reset' %}">Forgot password?</a>
+  <button class="btn primary block">Log in {% icon "arrow" %}</button>
+  <p class="muted" style="text-align:center">New here? <a class="link" href="{% url 'signup' %}">Create a free account</a></p>
 </form>
 {% endblock %}

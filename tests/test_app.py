@@ -28,9 +28,13 @@ def test_signup_then_payout_setup():
     r = c.post("/app/setup/payout/", {"bank_code": "50515", "account_number": "0001112223"})
     assert "Check the account number" in r.content.decode()  # mock refuses 000… numbers
     r = c.post("/app/setup/payout/", {"bank_code": "50515", "account_number": "8012345678"})
-    assert r.status_code == 302
+    assert r.status_code == 302 and r.url == "/app/welcome/"  # first time: the "You're in" screen
     b.refresh_from_db()
     assert b.can_receive_payments and b.payout_bank_name == "Moniepoint MFB"
+    page = c.get("/app/welcome/").content.decode()
+    assert "You're<br>in." in page and "Moniepoint MFB ••5678" in page
+    r = c.post("/app/setup/payout/", {"bank_code": "50515", "account_number": "8012345678"})
+    assert r.url == "/app/"  # changing the account later goes back to the dashboard
 
 
 def test_every_page_renders(seller, owner_client):
@@ -39,7 +43,7 @@ def test_every_page_renders(seller, owner_client):
     pay(pay_account(inv).account_number, 45000)
     pay("9900000009", 1000)
     for url in ["/app/", "/app/invoices/", "/app/invoices/?status=paid", "/app/customers/", "/app/unmatched/",
-                "/app/reports/", "/app/settings/", "/app/bot/", "/app/setup/payout/", f"/app/invoices/{inv.pk}/",
+                "/app/reports/", "/app/settings/", "/app/bot/", "/app/setup/payout/", "/app/welcome/", f"/app/invoices/{inv.pk}/",
                 f"/app/customers/{inv.customer.pk}/", "/app/invoices/new/", f"/pay/{inv.public_token}/",
                 "/login/", "/signup/", "/password-reset/"]:
         assert (owner_client if url.startswith("/app") else Client()).get(url).status_code == 200, url

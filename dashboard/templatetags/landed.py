@@ -46,6 +46,9 @@ _ICONS = {
     "out": '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
     "logout": '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
     "download": '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+    "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    "moon": '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    "arrow": '<path d="M4 12h14M13 6l6 6-6 6"/>',
     "bank": '<path d="M3 10h18L12 4zM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>',
 }
 
@@ -72,3 +75,12 @@ def wa(text):
     from django.utils.safestring import mark_safe
 
     return mark_safe(re.sub(r"\*([^*\n]+)\*", r"<b>\1</b>", escape(text or "")))
+
+
+@register.filter
+def bank_short(name):
+    """'OPay Digital Services Limited (OPay)' -> 'OPay'."""
+    name = name or ""
+    if "(" in name and name.rstrip().endswith(")"):
+        return name[name.rfind("(") + 1:-1].strip() or name
+    return name.split(" ")[0] if len(name) > 14 else name
