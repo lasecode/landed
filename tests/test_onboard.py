@@ -62,3 +62,10 @@ def test_banks_by_name_and_restart():
     r = say("wema")
     assert "10-digit" in r and "Wema Bank" in r
     assert "business called" in say("0")
+
+
+def test_privacy_and_terms_pages(client):
+    for url in ("/privacy/", "/terms/"):
+        r = client.get(url)
+        assert r.status_code == 200
+    assert b"delete my account" in client.get("/privacy/").content

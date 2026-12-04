@@ -1,0 +1,40 @@
+{% extends "legal/base.html" %}
+{% block title %}Terms of service{% endblock %}
+{% block content %}
+<h1>Terms of service</h1>
+<p class="updated">Last updated: 4 December 2026</p>
+
+<p>These terms apply when you use Landed as a seller. By signing up, on WhatsApp or on the web, you agree to them.</p>
+
+<h2>What Landed does</h2>
+<p>Landed lets you send invoices, receive bank transfers from your customers and see when a payment has really arrived. Payments are processed by Paystack, a licensed payment company. Landed is not a bank and does not hold deposits.</p>
+
+<h2>Your account</h2>
+<ul>
+  <li>You must be at least 18 and give true information about yourself and your business.</li>
+  <li>The payout bank account you add must belong to you or your business.</li>
+  <li>Keep your phone and WhatsApp secure. Anything done from your WhatsApp number on Landed is treated as done by you.</li>
+</ul>
+
+<h2>Fees and payouts</h2>
+<ul>
+  <li>Landed charges {{ LANDED_FEE_PERCENT|default:"1" }}% of each payment received. It is deducted before the money is sent to you. Creating invoices is free.</li>
+  <li>Payouts are sent to your bank account by Paystack, usually the next business day. Your first payout can take longer while checks are completed.</li>
+  <li>If a payment is reversed, disputed or found to be fraudulent, we may hold or recover the amount.</li>
+</ul>
+
+<h2>Acceptable use</h2>
+<p>You may not use Landed for anything illegal, for fraud, for goods or services Paystack does not allow, or to send messages people have not asked for. We may suspend accounts that break these rules or put customers at risk.</p>
+
+<h2>Our responsibility</h2>
+<p>We work hard to keep Landed running and accurate, but it is provided "as is". We are not responsible for delays or errors caused by banks, Paystack, WhatsApp or your internet connection. To the extent the law allows, our total liability to you is limited to the fees you paid us in the three months before the claim.</p>
+
+<h2>Ending your account</h2>
+<p>You can stop using Landed at any time; see how to delete your data in our <a href="{% url 'privacy' %}#delete">privacy policy</a>. Money already received is still paid out to you.</p>
+
+<h2>Changes and law</h2>
+<p>We may update these terms and will tell you on WhatsApp about important changes. These terms are governed by the laws of the Federal Republic of Nigeria.</p>
+
+<h2>Contact</h2>
+<p>WhatsApp +234 806 172 1017.</p>
+{% endblock %}

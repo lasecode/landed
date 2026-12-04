@@ -21,7 +21,8 @@ SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-insecure-key-change-me")
 RENDER_URL = os.getenv("RENDER_EXTERNAL_URL", "")
 PUBLIC_URL = (os.getenv("PUBLIC_URL") or RENDER_URL or "http://localhost:8000").rstrip("/")
 LANDING_URL = os.getenv("LANDING_URL", "https://landed-ng.netlify.app").rstrip("/")
-TERMS_URL = os.getenv("TERMS_URL", LANDING_URL + "/#terms")
+TERMS_URL = os.getenv("TERMS_URL", PUBLIC_URL + "/terms/")
+PRIVACY_URL = os.getenv("PRIVACY_URL", PUBLIC_URL + "/privacy/")
 # Landed's public WhatsApp number (for "Set up on WhatsApp" links), e.g. 2348061721017
 WHATSAPP_PUBLIC_NUMBER = os.getenv("WHATSAPP_PUBLIC_NUMBER", "")
 ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1,testserver").split(",") if h.strip()]

@@ -5,7 +5,8 @@ from payments.providers import is_test_mode
 
 
 def app_context(request):
-    ctx = {"test_mode": is_test_mode(), "app_name": "Landed"}
+    ctx = {"test_mode": is_test_mode(), "app_name": "Landed", "LANDING_URL": settings.LANDING_URL,
+           "LANDED_FEE_PERCENT": f"{settings.LANDED_FEE_PERCENT:g}"}
     if settings.WHATSAPP_PUBLIC_NUMBER:
         from urllib.parse import quote
 

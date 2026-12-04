@@ -151,6 +151,13 @@ def handle(user, text: str) -> str:
 
         return ("Here's your one-tap login link for the Landed dashboard. It works once and expires in 15 minutes. "
                 "Don't share it.\n\n" + login_link(user) + BACK)
+    if low in {"delete my account", "delete account"}:
+        import logging
+
+        logging.getLogger("landed.privacy").warning("DELETE_REQUEST business=%s user=%s", b.pk if b else None, user.pk)
+        return ("We've received your request to delete your Landed account. Someone from Landed will confirm on "
+                "WhatsApp, then your profile, customers and messages are deleted within 30 days. Money already "
+                "received is still paid out to you." + BACK)
     if low == "today":
         _go(s, "menu")
         return _today(b) + BACK
