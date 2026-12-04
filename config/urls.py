@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from accounts.links import wa_login
 from django.urls import path
+from django.views.generic import TemplateView
 
 from accounts.forms import PhoneLoginForm
 from dashboard import views as v
@@ -11,6 +12,8 @@ from payments.views import paystack_webhook
 urlpatterns = [
     path("", v.home, name="home"),
     path("healthz", v.healthz),
+    path("privacy/", TemplateView.as_view(template_name="legal/privacy.html"), name="privacy"),
+    path("terms/", TemplateView.as_view(template_name="legal/terms.html"), name="terms"),
     path("admin/", admin.site.urls),
     # auth
     path("login/", auth_views.LoginView.as_view(authentication_form=PhoneLoginForm, redirect_authenticated_user=True),

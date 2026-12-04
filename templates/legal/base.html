@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block body %}
+<style>
+  .legal{max-width:720px;margin:0 auto;padding:40px 20px 80px;line-height:1.65}
+  .legal .mark{font-family:var(--serif);font-weight:800;font-size:22px;color:var(--ink,inherit);text-decoration:none}
+  .legal h1{font-family:var(--serif);font-size:clamp(30px,6vw,42px);line-height:1.1;margin:28px 0 6px}
+  .legal .updated{opacity:.65;margin:0 0 28px}
+  .legal h2{font-size:19px;margin:32px 0 8px}
+  .legal ul{padding-left:20px}
+  .legal li{margin:4px 0}
+  .legal .foot{margin-top:48px;padding-top:20px;border-top:1px solid currentColor;opacity:.7;font-size:14px}
+  .legal .foot a{margin-right:16px}
+</style>
+<main class="legal">
+  <a class="mark" href="{{ LANDING_URL|default:'/' }}">Landed</a>
+  {% block content %}{% endblock %}
+  <p class="foot"><a href="{% url 'privacy' %}">Privacy policy</a><a href="{% url 'terms' %}">Terms of service</a></p>
+</main>
+{% endblock %}
