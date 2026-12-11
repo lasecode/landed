@@ -161,15 +161,20 @@ def pay_account(inv: Invoice, amount: int | None = None) -> VirtualAccount:
     amount = inv.balance if amount is None else amount
     if amount < MIN_INVOICE or amount > inv.balance:
         raise InvoiceError(f"Enter an amount between ₦100 and the balance")
+    charge = amount
+    if b.fees_paid_by == Business.FeesPaidBy.CUSTOMER:
+        from .payouts import gross_up
+
+        charge = gross_up(amount, b)
     current = inv.current_pay_account()
-    if current and current.amount == amount:
+    if current and current.invoice_amount == amount and current.amount == charge:
         return current
     expires = timezone.now() + timedelta(hours=settings.PAY_LINK_HOURS)
     reference = f"LND-{inv.pk}-{secrets.token_hex(5)}"
     customer = inv.customer
     try:
         res = get_provider().create_transfer_account(
-            amount=amount, reference=reference, subaccount_code=b.subaccount_code, expires_at=expires,
+            amount=charge, reference=reference, subaccount_code=b.subaccount_code, expires_at=expires,
             email=(customer.email if customer and customer.email else placeholder_email(b, f"i{inv.pk}")),
             metadata={"invoice_id": inv.pk, "business_id": b.pk, "invoice": inv.ref})
     except ProviderError as e:
@@ -177,7 +182,8 @@ def pay_account(inv: Invoice, amount: int | None = None) -> VirtualAccount:
     with transaction.atomic():
         inv.accounts.filter(kind=VirtualAccount.Kind.TRANSFER, active=True).update(active=False)
         return VirtualAccount.objects.create(
-            business=b, kind=VirtualAccount.Kind.TRANSFER, invoice=inv, customer=customer, amount=amount,
+            business=b, kind=VirtualAccount.Kind.TRANSFER, invoice=inv, customer=customer, amount=charge,
+            applies=amount if charge != amount else None,
             account_number=res.account_number, account_name=res.account_name, bank_name=res.bank_name,
             provider_reference=res.reference, expires_at=res.expires_at)
 

@@ -277,7 +277,7 @@ def invoice_action(request, pk, action):
         elif action == "simulate" and is_test_mode():
             amount = naira_to_kobo(request.POST.get("amount") or str(kobo_to_naira(inv.balance)))
             acct = pay_account(inv, min(amount, inv.balance)) if amount <= inv.balance else pay_account(inv)
-            ref = simulate_transfer(acct.account_number, amount, (inv.customer.name if inv.customer else "Test payer").upper())
+            ref = simulate_transfer(acct.account_number, acct.amount, (inv.customer.name if inv.customer else "Test payer").upper())
             _send_test_webhook(ref)
             msg = "Test transfer sent. It confirmed through the webhook."
         else:

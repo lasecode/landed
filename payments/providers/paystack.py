@@ -210,4 +210,11 @@ class PaystackProvider(Provider):
     def parse_webhook(self, payload: dict) -> WebhookInfo:
         event = payload.get("event", "")
         data = payload.get("data") or {}
-        return WebhookInfo(event=event, reference=data.get("reference", ""), is_payment=event == "charge.success")
+        tx = data.get("transaction") if isinstance(data.get("transaction"), dict) else {}
+        reference = data.get("reference") or data.get("transaction_reference") or tx.get("reference") or ""
+        try:
+            amount = int(data.get("amount") or tx.get("amount") or 0)
+        except (TypeError, ValueError):
+            amount = 0
+        return WebhookInfo(event=event, reference=str(reference), is_payment=event == "charge.success",
+                           is_rejected_transfer=event == "bank.transfer.rejected", amount=amount)

@@ -85,11 +85,14 @@ class StaffForm(forms.Form):
 class BusinessForm(forms.ModelForm):
     class Meta:
         model = Business
-        fields = ["name", "alert_phone", "email", "reminder_days", "due_days"]
-        labels = {"name": "Business name", "alert_phone": "WhatsApp number for payment alerts",
+        fields = ["name", "alert_phone", "email", "reminder_days", "due_days", "fees_paid_by"]
+        widgets = {"fees_paid_by": forms.RadioSelect}
+        labels = {"fees_paid_by": "Who pays the payment fees?", "name": "Business name", "alert_phone": "WhatsApp number for payment alerts",
                   "reminder_days": "Send reminders after (days)", "due_days": "Invoices are due after (days)"}
         help_texts = {"reminder_days": "Days after the invoice is sent, e.g. 2,5. Leave empty for no reminders.",
-                      "name": "Customers see this on every invoice and receipt."}
+                      "name": "Customers see this on every invoice and receipt.",
+                      "fees_paid_by": "Fees are Paystack's charge plus Landed's 1%. If your customer pays them, "
+                                      "the fee is shown to them before they pay and you receive the full invoice amount."}
 
     def clean_alert_phone(self):
         v = self.cleaned_data["alert_phone"]

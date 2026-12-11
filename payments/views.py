@@ -30,6 +30,14 @@ def paystack_webhook(request):
     except ValueError:
         return HttpResponse("Invalid JSON", status=400)
     info = provider.parse_webhook(payload)
+    if info.is_rejected_transfer:
+        from .services.matching import transfer_rejected
+
+        ev = WebhookEvent.objects.create(provider=provider.name, event_type=info.event, reference=info.reference,
+                                         signature_valid=True, payload=payload, status="processed")
+        ev.detail = transfer_rejected(info.reference, info.amount)
+        ev.save(update_fields=["detail"])
+        return JsonResponse({"ok": True})
     ev = WebhookEvent.objects.create(provider=provider.name, event_type=info.event, reference=info.reference,
                                      signature_valid=True, payload=payload,
                                      status="queued" if info.is_payment and info.reference else "ignored")

@@ -56,6 +56,8 @@ class WebhookInfo:
     event: str
     reference: str
     is_payment: bool
+    is_rejected_transfer: bool = False
+    amount: int = 0
 
 
 class Provider(abc.ABC):

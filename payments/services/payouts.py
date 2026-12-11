@@ -93,3 +93,33 @@ def summary(business) -> dict:
     return {"on_way": way["t"] or 0, "on_way_n": way["n"] or 0, "expected": way["d"],
             "sent_month": sent["t"] or 0, "late": any(p.payout_late for p in qs.filter(payout_status__in=["waiting", "processing"])[:50]),
             "failed": qs.filter(payout_status="failed").count()}
+
+
+# ---------- fees ----------
+
+def paystack_fee(amount: int) -> int:
+    """Paystack's local fee on `amount` kobo (rates in settings)."""
+    fee = round(amount * settings.PAYSTACK_FEE_PERCENT / 100)
+    if amount >= settings.PAYSTACK_FEE_FLAT_FROM:
+        fee += settings.PAYSTACK_FEE_FLAT
+    return min(fee, settings.PAYSTACK_FEE_CAP)
+
+
+def seller_share(amount: int, business) -> int:
+    from .invoicing import fee_percent
+
+    return amount - paystack_fee(amount) - round(amount * fee_percent(business) / 100)
+
+
+def gross_up(net: int, business) -> int:
+    """The smallest whole-naira amount a customer can send so the seller still receives `net` kobo."""
+    gross = net
+    for _ in range(50):
+        short = net - seller_share(gross, business)
+        if short <= 0:
+            break
+        gross += short
+    gross = -(-gross // 100) * 100  # up to whole naira
+    while seller_share(gross, business) < net:
+        gross += 100
+    return gross

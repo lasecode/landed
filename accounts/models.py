@@ -38,6 +38,11 @@ class Business(models.Model):
     payout_account_number = models.CharField(max_length=10, blank=True)
     payout_account_name = models.CharField(max_length=120, blank=True)
     subaccount_code = models.CharField(max_length=40, blank=True, db_index=True)
+    class FeesPaidBy(models.TextChoices):
+        SELLER = "seller", "I pay the fees (customer pays the invoice amount)"
+        CUSTOMER = "customer", "My customer pays the fees (added to what they send)"
+
+    fees_paid_by = models.CharField(max_length=10, choices=FeesPaidBy.choices, default=FeesPaidBy.SELLER)
     fee_percent = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True,
                                       help_text="Landed's cut for this seller. Empty = platform default.")
     notes = models.TextField(blank=True, help_text="Internal notes (KYC checks, calls)")

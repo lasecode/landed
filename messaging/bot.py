@@ -158,6 +158,8 @@ def handle(user, text: str) -> str:
         return ("We've received your request to delete your Landed account. Someone from Landed will confirm on "
                 "WhatsApp, then your profile, customers and messages are deleted within 30 days. Money already "
                 "received is still paid out to you." + BACK)
+    if low in {"fees", "fee", "fees me", "fees customer", "fees customers"}:
+        return _fees(user, low)
     if low == "today":
         _go(s, "menu")
         return _today(b) + BACK
@@ -343,6 +345,26 @@ def handle(user, text: str) -> str:
                 + f"\n{lines}" + BACK)
 
     return _reset(s)
+
+
+def _fees(user, low: str) -> str:
+    b = user.business
+    customer = b.FeesPaidBy.CUSTOMER
+    if low in {"fees me", "fees customer", "fees customers"}:
+        if not user.is_owner:
+            return "Only the business owner can change who pays the fees." + BACK
+        b.fees_paid_by = customer if low.startswith("fees customer") else b.FeesPaidBy.SELLER
+        b.save(update_fields=["fees_paid_by"])
+        head = "✅ Saved. "
+    else:
+        head = ""
+    if b.fees_paid_by == customer:
+        now = ("Your *customers pay the fees*. They see the fee before paying, and you receive the full invoice amount.\n\n"
+               "Reply *fees me* to pay the fees yourself instead.")
+    else:
+        now = ("*You pay the fees* (Paystack's charge plus Landed's 1%). Customers send the invoice amount, and the fees "
+               "come off before it reaches your bank.\n\nReply *fees customer* to have customers pay the fees instead.")
+    return head + now + BACK
 
 
 def _needs_payout(b) -> str | None:

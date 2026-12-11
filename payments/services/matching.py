@@ -172,7 +172,9 @@ def process(tx: Transaction, provider: str, source: str = "webhook") -> Outcome:
         elif inv.status == Invoice.Status.CANCELLED:
             _unmatched(payment, f"{inv.ref} was cancelled")
         else:
-            apply_to_invoice(inv, payment, tx.amount)
+            # when the customer paid the fees on top, only the invoice part counts towards the invoice
+            credit = va.applies if va.applies is not None and tx.amount >= (va.amount or 0) else tx.amount
+            apply_to_invoice(inv, payment, credit)
     else:
         if va.customer is None:
             _unmatched(payment, "Account has no customer")
@@ -231,3 +233,29 @@ def refund_unmatched(payment: Payment, business: Business, actor=None) -> None:
             created_by=actor)
     payment.status = Payment.Status.REFUNDED
     payment.save(update_fields=["status"])
+
+
+@transaction.atomic
+def transfer_rejected(reference: str, amount: int = 0) -> str:
+    """Paystack sent a transfer back (wrong amount, a second transfer, or fraud checks). Tell both sides."""
+    from ..money import naira
+
+    va = (VirtualAccount.objects.filter(kind=VirtualAccount.Kind.TRANSFER, provider_reference=reference)
+          .select_related("invoice", "business", "customer").first() if reference else None)
+    if va is None or va.invoice is None:
+        log.warning("bank.transfer.rejected for unknown reference %r", reference)
+        return "Rejected transfer: account not recognised"
+    inv, b = va.invoice, va.business
+    sent = f"a transfer of {naira(amount)}" if amount else "a transfer"
+    expected = naira(va.amount)
+    who = inv.customer.name if inv.customer else "A customer"
+    notify.queue(b, b.alert_number, "text",
+                 [f"⚠️ {who} sent {sent} for {inv.ref}, but it wasn't the exact amount, so Paystack is sending it "
+                  f"back to them. It doesn't count as payment. They need to send exactly {expected} in one transfer."],
+                 inv)
+    if inv.customer and inv.customer.phone:
+        notify.queue(b, inv.customer.phone, "text",
+                     [f"Hi {inv.customer.first_name}, {sent} for {b.name} invoice {inv.ref} didn't go through, so "
+                      f"Paystack is sending it back to you (it can take a few days). To pay, open {notify.pay_url(inv)} "
+                      f"and send exactly the amount shown, in one transfer."], inv)
+    return f"Rejected transfer on {inv.ref}: seller and customer told"

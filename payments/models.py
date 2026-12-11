@@ -121,6 +121,8 @@ class VirtualAccount(models.Model):
     customer = models.ForeignKey(Customer, null=True, blank=True, on_delete=models.CASCADE, related_name="accounts")
     invoice = models.ForeignKey(Invoice, null=True, blank=True, on_delete=models.CASCADE, related_name="accounts")
     amount = models.BigIntegerField(null=True, blank=True, help_text="Expected amount (one-time accounts)")
+    applies = models.BigIntegerField(null=True, blank=True,
+                                     help_text="Part of `amount` that pays the invoice, when the customer also pays the fees")
     provider_reference = models.CharField(max_length=120, blank=True, db_index=True,
                                           help_text="Charge reference (one-time) or DVA id (permanent)")
     expires_at = models.DateTimeField(null=True, blank=True)
@@ -132,6 +134,14 @@ class VirtualAccount(models.Model):
 
     def __str__(self):
         return f"{self.account_number} ({self.bank_name})"
+
+    @property
+    def invoice_amount(self) -> int | None:
+        return self.applies if self.applies is not None else self.amount
+
+    @property
+    def customer_fee(self) -> int:
+        return (self.amount or 0) - self.applies if self.applies is not None else 0
 
     @property
     def expired(self) -> bool:
