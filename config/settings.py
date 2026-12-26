@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 import dj_database_url
+from celery.schedules import crontab
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -136,6 +137,8 @@ CELERY_BEAT_SCHEDULE = {
     "expire-invoices": {"task": "payments.tasks.expire_invoices", "schedule": 15 * 60},
     "reconcile": {"task": "payments.tasks.reconcile", "schedule": 3 * 60 * 60},
     "reminders": {"task": "payments.tasks.send_reminders", "schedule": 60 * 60},
+    "payouts": {"task": "payments.tasks.sync_payouts", "schedule": 30 * 60},
+    "daily-summary": {"task": "payments.tasks.daily_summaries", "schedule": crontab(hour=20, minute=30)},
 }
 # Single-instance hosting without a worker: run the periodic jobs inside the web process.
 EMBED_SCHEDULER = env_bool("EMBED_SCHEDULER", False)
@@ -154,6 +157,10 @@ PAYSTACK_FEE_PERCENT = float(os.getenv("PAYSTACK_FEE_PERCENT", "1.5"))
 PAYSTACK_FEE_FLAT = int(os.getenv("PAYSTACK_FEE_FLAT_NGN", "100")) * 100
 PAYSTACK_FEE_FLAT_FROM = int(os.getenv("PAYSTACK_FEE_FLAT_FROM_NGN", "2500")) * 100
 PAYSTACK_FEE_CAP = int(os.getenv("PAYSTACK_FEE_CAP_NGN", "2000")) * 100
+# AI assistant (Pro): Anthropic API key and model. ASSISTANT_FOR_ALL turns it on for every business (beta).
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+ASSISTANT_MODEL = os.getenv("ASSISTANT_MODEL", "claude-sonnet-5")
+ASSISTANT_FOR_ALL = os.getenv("ASSISTANT_FOR_ALL", "false").lower() in ("1", "true", "yes")
 PAYOUT_BUSINESS_DAYS = int(os.getenv("PAYOUT_BUSINESS_DAYS", "1"))  # when we tell sellers to expect their money
 PAY_LINK_HOURS = int(os.getenv("PAY_LINK_HOURS", "8"))  # Pay with Transfer accounts: 15 min to 8 h
 INVOICE_DEFAULT_DUE_DAYS = int(os.getenv("INVOICE_DEFAULT_DUE_DAYS", "7"))

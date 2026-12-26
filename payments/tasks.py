@@ -18,6 +18,13 @@ from .services.invoicing import deactivate_expired_accounts
 log = logging.getLogger("landed.tasks")
 
 
+@shared_task
+def daily_summaries():
+    from records.services import send_daily_summaries
+
+    return send_daily_summaries()
+
+
 @shared_task(bind=True, max_retries=5, default_retry_delay=30)
 def process_webhook(self, event_id: int) -> str:
     ev = WebhookEvent.objects.filter(pk=event_id).first()

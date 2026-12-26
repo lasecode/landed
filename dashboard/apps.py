@@ -26,4 +26,5 @@ class DashboardConfig(AppConfig):
         s.add_job(tasks.reconcile, "interval", hours=3, id="reconcile")
         s.add_job(tasks.send_reminders, "interval", hours=1, id="reminders")
         s.add_job(tasks.sync_payouts, "interval", minutes=30, id="payouts")
+        s.add_job(tasks.daily_summaries, "cron", hour=20, minute=30, id="daily_summary")
         s.start()

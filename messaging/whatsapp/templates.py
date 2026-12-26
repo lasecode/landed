@@ -38,6 +38,10 @@ TEMPLATES: dict[str, str] = {
         "This has been recorded on your account. Thank you for your business!"
     ),
     "landed_seller_alert": "💰 Payment received: {{1}} paid {{2}} for {{3}}. {{4}}\n\nReply *menu* for options.",
+    "landed_daily_summary": (
+        "Your Landed summary for {{1}}: money in {{2}}, spent {{3}}, profit {{4}}. Customers still owe you {{5}}.\n\n"
+        "Reply *summary* for details or *menu* for options."
+    ),
     "landed_payout_sent": "💸 Payout sent: {{1}} from {{2}} has been sent to your {{3}} account. See all payouts: {{4}}\n\nThank you for using Landed.",
     "landed_seller_unmatched": (
         "A payment of {{1}} from {{2}} has landed but could not be matched to an invoice automatically.\n\n"

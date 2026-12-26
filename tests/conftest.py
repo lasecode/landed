@@ -66,3 +66,12 @@ def deliver(ref, signature=None):
 
 def sent():
     return list(Notification.objects.order_by("id").values_list("template", "to", "params"))
+
+
+@pytest.fixture(autouse=True)
+def _no_real_llm():
+    from assistant import llm
+
+    llm.set_client(None)
+    yield
+    llm.set_client(None)

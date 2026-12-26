@@ -31,10 +31,43 @@ def handle_inbound(phone: str, text: str) -> str | None:
             if reply:
                 notify.queue(None, phone, "text", [reply])
         return reply
+    reply = None
+    if _use_assistant(user, text):
+        from assistant import agent
+        from assistant.llm import LLMError
+
+        try:
+            with transaction.atomic():
+                reply = agent.handle(user, text)
+        except LLMError:
+            log.exception("assistant unavailable; falling back to the menu")
+        except Exception:
+            log.exception("assistant failed; falling back to the menu")
     with transaction.atomic():
-        reply = bot.handle(user, text)
+        if reply is None:
+            reply = bot.handle(user, text)
         notify.queue(user.business, phone, "text", [reply])
     return reply
+
+
+MENU_WORDS = {"menu", "hi", "hello", "start", "help", "0", "#", "*", "home", "web", "login", "log in", "dashboard",
+              "link", "undo", "today", "yesterday", "week", "this week", "month", "this month", "last month",
+              "summary", "report", "unpaid", "owe", "debtors", "stock", "products", "fees", "fees me",
+              "fees customer", "delete my account", "delete account"}
+
+
+def _use_assistant(user, text: str) -> bool:
+    """Pro sellers chat with the AI; numbers, menu words and anyone mid-way through a menu flow stay on the menu."""
+    from assistant.agent import _pending, enabled_for
+
+    if not enabled_for(user.business):
+        return False
+    low = text.strip().lower()
+    if _pending(user) is not None:
+        return True  # a YES/NO for something the AI asked to do
+    if low in MENU_WORDS or bot.choice(text) is not None:
+        return False
+    return not bot.in_flow(user.phone)
 
 
 @csrf_exempt
@@ -58,9 +91,24 @@ def whatsapp_webhook(request):
                     Notification.objects.filter(wa_message_id=st.get("id")).update(
                         status=st["status"], error=json.dumps(st.get("errors", []))[:500] if st["status"] == "failed" else "")
             for msg in value.get("messages", []):
-                if msg.get("type") == "text":
-                    try:
-                        handle_inbound(msg["from"], msg["text"]["body"])
-                    except Exception:  # never make Meta retry the whole batch
-                        log.exception("bot failed on an inbound message")
+                kind = msg.get("type")
+                text = None
+                if kind == "text":
+                    text = msg["text"]["body"]
+                elif kind == "interactive":  # a tapped button or list choice
+                    it = msg.get("interactive", {})
+                    text = (it.get("button_reply") or it.get("list_reply") or {}).get("title")
+                elif kind == "button":
+                    text = (msg.get("button") or {}).get("text")
+                try:
+                    if text:
+                        handle_inbound(msg["from"], text)
+                    elif kind in ("audio", "voice", "image", "video", "document", "sticker"):
+                        WhatsAppContact.objects.update_or_create(phone=msg["from"],
+                                                                 defaults={"last_inbound_at": timezone.now()})
+                        notify.queue(None, msg["from"], "text", [
+                            "I can only read typed messages for now. Voice notes are coming soon 🙏 "
+                            "Please type it, e.g. *sold 2 bags rice 90k cash*, or reply *menu*."])
+                except Exception:  # never make Meta retry the whole batch
+                    log.exception("bot failed on an inbound message")
     return JsonResponse({"ok": True})

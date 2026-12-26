@@ -14,7 +14,7 @@ from messaging.whatsapp.templates import TEMPLATES
 
 # The templates in use today (the two dedicated-account ones wait for Paystack DVA).
 NAMES = ["landed_seller_alert", "landed_payout_sent", "landed_invoice", "landed_receipt", "landed_balance",
-         "landed_reminder", "landed_credit", "landed_seller_unmatched"]
+         "landed_reminder", "landed_credit", "landed_seller_unmatched", "landed_daily_summary"]
 
 # Sample values Meta reviews the template with, in {{n}} order.
 SAMPLES = {
@@ -25,6 +25,7 @@ SAMPLES = {
     "landed_balance": ["Chioma", "Ada's Kitchen", "₦10,000", "INV-0042", "₦15,000", "https://landed.ng/pay/abc123/"],
     "landed_reminder": ["Chioma", "Ada's Kitchen", "₦15,000", "INV-0042", "https://landed.ng/pay/abc123/"],
     "landed_credit": ["Chioma", "Ada's Kitchen", "₦25,000", "It has been applied to invoice INV-0042."],
+    "landed_daily_summary": ["Tuesday 22 December", "₦186,000", "₦22,000", "₦164,000", "₦54,000"],
     "landed_seller_unmatched": ["₦25,000", "CHIOMA EZE", "https://landed.ng/app/payments/"],
 }
 

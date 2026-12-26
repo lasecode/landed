@@ -14,18 +14,27 @@ class MemberInline(admin.TabularInline):
 
 @admin.register(Business)
 class BusinessAdmin(admin.ModelAdmin):
-    list_display = ("name", "phone", "status", "payout_bank_name", "payout_account_name", "subaccount_code", "created_at")
-    list_filter = ("status",)
+    list_display = ("name", "phone", "status", "plan", "payout_bank_name", "payout_account_name", "subaccount_code", "created_at")
+    list_filter = ("status", "plan")
     search_fields = ("name", "phone", "payout_account_name", "subaccount_code")
     readonly_fields = ("subaccount_code", "next_invoice_number", "created_at")
     inlines = [MemberInline]
-    actions = ["suspend", "activate"]
+    actions = ["suspend", "activate", "make_pro", "make_free"]
     fieldsets = (
-        (None, {"fields": ("name", "phone", "email", "status", "alert_phone", "notes")}),
+        (None, {"fields": ("name", "phone", "email", "status", "plan", "alert_phone", "notes")}),
         ("Payout (Paystack sub-account)", {"fields": ("payout_bank_name", "payout_bank_code", "payout_account_number",
                                                       "payout_account_name", "subaccount_code", "fee_percent")}),
-        ("Invoices", {"fields": ("reminder_days", "due_days", "next_invoice_number", "created_at")}),
+        ("Invoices and messages", {"fields": ("reminder_days", "due_days", "fees_paid_by", "daily_summary",
+                                              "next_invoice_number", "created_at")}),
     )
+
+    @admin.action(description="Move to Pro (AI assistant on)")
+    def make_pro(self, request, qs):
+        qs.update(plan=Business.Plan.PRO)
+
+    @admin.action(description="Move to Free")
+    def make_free(self, request, qs):
+        qs.update(plan=Business.Plan.FREE)
 
     @admin.action(description="Suspend (stop new invoices)")
     def suspend(self, request, qs):

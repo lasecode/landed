@@ -143,3 +143,18 @@ def test_cancel_invoice_from_whatsapp(seller):
     assert "cancelled" in handle(u, "1")
     inv.refresh_from_db()
     assert inv.status == Invoice.Status.CANCELLED
+
+
+def test_daily_summary_only_for_active_owners(seller):
+    from messaging.models import Notification
+
+    b, u = seller
+    quiet, _ = make_seller(phone="08030000066", business="Quiet Shop")
+    handle(u, "sold rice 50000 cash")
+    handle(u, "spent 5000 transport")
+    assert rec.send_daily_summaries() == 1
+    n = Notification.objects.get(template="landed_daily_summary")
+    assert n.params[1:4] == ["₦50,000", "₦5,000", "₦45,000"]
+    b.daily_summary = False
+    b.save()
+    assert rec.send_daily_summaries() == 0

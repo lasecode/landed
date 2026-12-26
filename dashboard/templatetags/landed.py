@@ -11,6 +11,15 @@ def naira(kobo, arg=""):
 
 
 @register.filter
+def kobo_naira(kobo):
+    """4500000 -> '45000' (for form inputs)."""
+    if kobo is None:
+        return ""
+    v = kobo / 100
+    return f"{v:.0f}" if v == int(v) else f"{v:.2f}"
+
+
+@register.filter
 def initials(name):
     return "".join(w[0] for w in (name or "").split()[:2]).upper()
 
@@ -49,6 +58,8 @@ _ICONS = {
     "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     "moon": '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
     "arrow": '<path d="M4 12h14M13 6l6 6-6 6"/>',
+    "box": '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
+    "spark": '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
     "bank": '<path d="M3 10h18L12 4zM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>',
 }
 

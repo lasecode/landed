@@ -328,3 +328,25 @@ def find_customer(business, name: str) -> Customer | None:
     qs = Customer.objects.filter(business=business)
     return qs.filter(name__iexact=name).first() or qs.filter(name__icontains=name).first() or \
         qs.filter(Q(name__istartswith=name.split()[0])).first()
+
+
+def send_daily_summaries(today=None) -> int:
+    """Evening summary to each owner who had activity today and hasn't turned it off."""
+    from accounts.models import Business
+    from messaging import notify
+    from payments.money import naira
+
+    start, end, _ = period_range("today", today)
+    sent = 0
+    for b in Business.objects.filter(daily_summary=True, status=Business.Status.ACTIVE):
+        active = (Sale.objects.filter(business=b, created_at__gte=start, created_at__lt=end).exists()
+                  or Expense.objects.filter(business=b, created_at__gte=start, created_at__lt=end).exists()
+                  or Payment.objects.filter(business=b, paid_at__gte=start, paid_at__lt=end).exists())
+        if not active:
+            continue
+        s = summary(b, start, end)
+        label = timezone.localtime(start).strftime("%A %d %B")
+        notify.queue(b, b.alert_number, "landed_daily_summary",
+                     [label, naira(s["money_in"]), naira(s["spent"]), naira(s["profit"]), naira(s["owed"])])
+        sent += 1
+    return sent

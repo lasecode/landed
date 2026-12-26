@@ -15,4 +15,7 @@ def app_context(request):
     if user and user.is_authenticated and user.business_id:
         ctx["business"] = user.business
         ctx["nav_unmatched"] = Payment.objects.filter(business_id=user.business_id, status=Payment.Status.UNMATCHED).count()
+        from assistant.models import Action
+
+        ctx["nav_ai_pending"] = Action.objects.filter(business_id=user.business_id, status=Action.Status.PENDING).count()
     return ctx

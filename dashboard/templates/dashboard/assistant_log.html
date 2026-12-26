@@ -1,0 +1,18 @@
+{% extends "app.html" %}{% load landed %}{% block title %}AI activity{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>AI activity</h1><p>Everything Landed's AI assistant did for your business, and anything waiting for your yes.</p></div>
+</div>
+{% if not business.plan == "pro" %}<div class="banner"><span>{% icon "spark" %}</span><p><b>The AI assistant is part of Landed Pro.</b> Chat or send voice notes to Landed on WhatsApp and it records sales, chases debts and runs your summaries for you.</p></div>{% endif %}
+{% if pending %}
+<section class="panel" style="margin-bottom:20px"><div class="panel-head"><h2>Waiting for your approval</h2></div><div class="panel-body">
+  {% for a in pending %}<div class="set-row"><div><b>{{ a.summary }}</b><span class="sub">{{ a.created_at|date:"j M, H:i" }} · asked by {{ a.user.name|default:"—" }}</span></div>
+    <div style="display:flex;gap:8px"><form method="post" action="{% url 'assistant_decide' a.pk 'approve' %}">{% csrf_token %}<button class="btn sm primary">Approve</button></form>
+    <form method="post" action="{% url 'assistant_decide' a.pk 'decline' %}">{% csrf_token %}<button class="btn sm">Decline</button></form></div></div>{% endfor %}
+</div></section>{% endif %}
+<div class="table-card"><div class="table-scroll"><table>
+  <thead><tr><th>When</th><th>What the AI did</th><th class="hide-sm">For</th><th>Status</th></tr></thead>
+  <tbody>{% for a in rows %}<tr><td>{{ a.created_at|date:"j M, H:i" }}</td><td><b>{{ a.summary|default:a.tool }}</b>{% if a.result %}<span class="sub">{{ a.result|truncatechars:140 }}</span>{% endif %}</td>
+    <td class="hide-sm">{{ a.user.name|default:"—" }}</td><td>{{ a.get_status_display }}</td></tr>{% endfor %}</tbody></table>
+  {% if not rows %}<div class="empty"><b>Nothing yet</b>When the AI records a sale or sends a reminder, it shows up here.</div>{% endif %}</div></div>
+{% endblock %}

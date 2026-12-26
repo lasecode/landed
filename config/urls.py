@@ -5,6 +5,7 @@ from django.urls import path
 from django.views.generic import TemplateView
 
 from accounts.forms import PhoneLoginForm
+from dashboard import records_views as rv
 from dashboard import views as v
 from messaging.views import whatsapp_webhook
 from payments.views import paystack_webhook
@@ -46,6 +47,14 @@ urlpatterns = [
     path("app/settings/", v.settings_view, name="settings"),
     path("app/settings/staff/<int:pk>/remove/", v.staff_remove, name="staff_remove"),
     path("app/bot/", v.bot_tester, name="bot"),
+    path("app/records/", rv.records, name="records"),
+    path("app/records/sale/", rv.sale_add, name="sale_add"),
+    path("app/records/expense/", rv.expense_add, name="expense_add"),
+    path("app/records/<str:kind>/<int:pk>/remove/", rv.record_void, name="record_void"),
+    path("app/products/save/", rv.product_save, name="product_save"),
+    path("app/products/<int:pk>/remove/", rv.product_remove, name="product_remove"),
+    path("app/assistant/", rv.assistant_log, name="assistant_log"),
+    path("app/assistant/<int:pk>/<str:decision>/", rv.assistant_decide, name="assistant_decide"),
     # customer-facing
     path("pay/<str:token>/", v.public_invoice, name="public_invoice"),
     path("pay/<str:token>/account/", v.public_pay, name="public_pay"),

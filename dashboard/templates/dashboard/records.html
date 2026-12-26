@@ -1,0 +1,74 @@
+{% extends "app.html" %}{% load landed %}{% block title %}Sales & stock{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Sales &amp; stock</h1><p>Everything recorded on WhatsApp, by the AI or here. {{ label }}.</p></div>
+</div>
+<section class="stats" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:20px">
+  <div class="stat"><small>Money in</small><strong>{{ s.money_in|naira }}</strong><span>Landed {{ s.landed|naira }} · cash {{ s.cash|naira }} · POS {{ s.pos|naira }}</span></div>
+  {% if show_profit %}<div class="stat"><small>Spent</small><strong>{{ s.spent|naira }}</strong><span>{% for e in s.top_expenses %}{{ e.category }} {{ e.total|naira }}{% if not forloop.last %} · {% endif %}{% empty %}No expenses{% endfor %}</span></div>
+  <div class="stat"><small>Profit</small><strong>{{ s.profit|naira }}</strong><span>Money in minus spent</span></div>{% endif %}
+  <div class="stat"><small>Owed to you</small><strong>{{ s.owed|naira }}</strong><span>{% if s.credit %}{{ s.credit|naira }} sold on credit {{ label|lower }}{% else %}All open invoices{% endif %}</span></div>
+</section>
+<div class="toolbar">
+  <div class="tabs" role="tablist">{% for key, name in tabs %}<a class="tab{% if tab == key %} on{% endif %}" href="?tab={{ key }}&period={{ period }}">{{ name }}</a>{% endfor %}</div>
+  {% if tab != "products" %}<div class="tabs">{% for key, name in periods %}<a class="tab{% if period == key %} on{% endif %}" href="?tab={{ tab }}&period={{ key }}">{{ name }}</a>{% endfor %}</div>{% endif %}
+</div>
+
+{% if tab == "sales" %}
+<details class="panel" style="margin-bottom:16px"><summary class="panel-body" style="cursor:pointer"><b>{% icon "plus" %} Record a sale</b></summary>
+  <form method="post" action="{% url 'sale_add' %}" class="form panel-body">{% csrf_token %}
+    <div class="row2"><div class="field"><label>Product (optional)</label><select name="product"><option value="">—</option>{% for p in products %}<option value="{{ p.pk }}">{{ p.name }}{% if p.price %} · {{ p.price|naira }}{% endif %}</option>{% endfor %}</select></div>
+      <div class="field"><label>Quantity</label><input class="input" name="quantity" value="1" inputmode="numeric"></div></div>
+    <div class="row2"><div class="field"><label>Amount (₦)</label><input class="input" name="amount" inputmode="decimal" placeholder="Leave empty to use the product price"></div>
+      <div class="field"><label>How they paid</label><select name="channel">{% for v, n in channels %}<option value="{{ v }}">{{ n }}</option>{% endfor %}</select></div></div>
+    <div class="row2"><div class="field"><label>What was sold</label><input class="input" name="description" placeholder="e.g. 2 bags of rice"></div>
+      <div class="field"><label>Customer (needed for credit)</label><input class="input" name="customer"></div></div>
+    <div><button class="btn primary">Save sale</button></div></form></details>
+<div class="table-card"><div class="table-scroll"><table>
+  <thead><tr><th>When</th><th>What</th><th class="hide-sm">Customer</th><th>How</th><th class="r">Amount</th><th class="hide-sm">By</th><th></th></tr></thead>
+  <tbody>{% for r in rows %}<tr{% if r.voided %} style="opacity:.45;text-decoration:line-through"{% endif %}>
+    <td>{{ r.created_at|date:"j M, H:i" }}</td><td><b>{{ r.label }}</b>{% if r.is_debt_payment %}<span class="sub">Debt payment</span>{% endif %}</td>
+    <td class="hide-sm">{{ r.customer.name|default:"—" }}</td><td>{{ r.get_channel_display|truncatewords:2 }}</td>
+    <td class="r num">{{ r.amount|naira }}</td><td class="hide-sm small muted">{{ r.recorded_by.name|default:"" }} · {{ r.get_source_display }}</td>
+    <td class="r">{% if not r.voided and not r.is_debt_payment %}<form method="post" action="{% url 'record_void' 'sale' r.pk %}" onsubmit="return confirm('Remove this sale?')">{% csrf_token %}<button class="btn sm">Remove</button></form>{% endif %}</td>
+  </tr>{% endfor %}</tbody></table>
+  {% if not rows %}<div class="empty"><b>No sales {{ label|lower }}</b>Send <i>sold 2 bags rice 90k cash</i> to Landed on WhatsApp, or record one above.</div>{% endif %}</div></div>
+
+{% elif tab == "expenses" %}
+<details class="panel" style="margin-bottom:16px"><summary class="panel-body" style="cursor:pointer"><b>{% icon "plus" %} Record an expense</b></summary>
+  <form method="post" action="{% url 'expense_add' %}" class="form panel-body">{% csrf_token %}
+    <div class="row2"><div class="field"><label>Amount (₦)</label><input class="input" name="amount" inputmode="decimal" required></div>
+      <div class="field"><label>Category</label><select name="category"><option value="">Work it out from the note</option>{% for v, n in categories %}<option value="{{ v }}">{{ n }}</option>{% endfor %}</select></div></div>
+    <div class="field"><label>Note</label><input class="input" name="note" placeholder="e.g. fuel for the generator"></div>
+    <div><button class="btn primary">Save expense</button></div></form></details>
+<div class="table-card"><div class="table-scroll"><table>
+  <thead><tr><th>When</th><th>Category</th><th class="hide-sm">Note</th><th class="r">Amount</th><th class="hide-sm">By</th><th></th></tr></thead>
+  <tbody>{% for r in rows %}<tr{% if r.voided %} style="opacity:.45;text-decoration:line-through"{% endif %}>
+    <td>{{ r.created_at|date:"j M, H:i" }}</td><td><b>{{ r.get_category_display }}</b></td><td class="hide-sm">{{ r.note|default:"—" }}</td>
+    <td class="r num">{{ r.amount|naira }}</td><td class="hide-sm small muted">{{ r.recorded_by.name|default:"" }} · {{ r.get_source_display }}</td>
+    <td class="r">{% if not r.voided %}<form method="post" action="{% url 'record_void' 'expense' r.pk %}" onsubmit="return confirm('Remove this expense?')">{% csrf_token %}<button class="btn sm">Remove</button></form>{% endif %}</td>
+  </tr>{% endfor %}</tbody></table>
+  {% if not rows %}<div class="empty"><b>No expenses {{ label|lower }}</b>Send <i>spent 5k fuel</i> to Landed on WhatsApp, or record one above.</div>{% endif %}</div></div>
+
+{% else %}
+<details class="panel" style="margin-bottom:16px"><summary class="panel-body" style="cursor:pointer"><b>{% icon "plus" %} Add a product</b></summary>
+  <form method="post" action="{% url 'product_save' %}" class="form panel-body">{% csrf_token %}
+    <div class="row2"><div class="field"><label>Name</label><input class="input" name="name" required></div>
+      <div class="field"><label>Price (₦)</label><input class="input" name="price" inputmode="decimal"></div></div>
+    <div class="row2"><div class="field"><label>In stock (leave empty to not track)</label><input class="input" name="stock" inputmode="numeric"></div>
+      <div class="field"><label>Alert when stock is at or below</label><input class="input" name="low_stock_at" value="0" inputmode="numeric"></div></div>
+    <div class="field"><label>Unit (optional)</label><input class="input" name="unit" placeholder="bag, carton, plate…"></div>
+    <div><button class="btn primary">Add product</button></div></form></details>
+<div class="table-card"><div class="table-scroll"><table>
+  <thead><tr><th>Product</th><th class="r">Price</th><th class="r">In stock</th><th class="hide-sm r">Alert at</th><th></th></tr></thead>
+  <tbody>{% for p in rows %}<tr>
+    <form method="post" action="{% url 'product_save' %}">{% csrf_token %}<input type="hidden" name="id" value="{{ p.pk }}"><input type="hidden" name="name" value="{{ p.name }}"><input type="hidden" name="unit" value="{{ p.unit }}">
+    <td><b>{{ p.name }}</b>{% if p.low %} <span class="badge b-waiting">Low</span>{% endif %}{% if p.unit %}<span class="sub">per {{ p.unit }}</span>{% endif %}</td>
+    <td class="r"><input class="input" style="width:110px;text-align:right" name="price" value="{% if p.price %}{{ p.price|kobo_naira }}{% endif %}" inputmode="decimal"></td>
+    <td class="r"><input class="input" style="width:80px;text-align:right" name="stock" value="{% if p.stock is not None %}{{ p.stock }}{% endif %}" inputmode="numeric"></td>
+    <td class="r hide-sm"><input class="input" style="width:70px;text-align:right" name="low_stock_at" value="{{ p.low_stock_at }}" inputmode="numeric"></td>
+    <td class="r"><button class="btn sm">Save</button></td></form>
+  </tr>{% endfor %}</tbody></table>
+  {% if not rows %}<div class="empty"><b>No products yet</b>Send <i>add product rice 45000</i> to Landed on WhatsApp, or add one above.</div>{% endif %}</div></div>
+{% endif %}
+{% endblock %}
