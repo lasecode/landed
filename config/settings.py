@@ -41,6 +41,8 @@ INSTALLED_APPS = [
     "accounts",
     "payments",
     "messaging",
+    "records",
+    "assistant",
     "dashboard",
 ]
 

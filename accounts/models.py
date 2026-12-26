@@ -43,6 +43,12 @@ class Business(models.Model):
         CUSTOMER = "customer", "My customer pays the fees (added to what they send)"
 
     fees_paid_by = models.CharField(max_length=10, choices=FeesPaidBy.choices, default=FeesPaidBy.SELLER)
+    class Plan(models.TextChoices):
+        FREE = "free", "Free"
+        PRO = "pro", "Pro (AI assistant)"
+
+    plan = models.CharField(max_length=6, choices=Plan.choices, default=Plan.FREE)
+    daily_summary = models.BooleanField(default=True, help_text="Send an evening summary on WhatsApp on days with activity")
     fee_percent = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True,
                                       help_text="Landed's cut for this seller. Empty = platform default.")
     notes = models.TextField(blank=True, help_text="Internal notes (KYC checks, calls)")

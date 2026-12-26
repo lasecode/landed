@@ -117,12 +117,13 @@ def give_dedicated_account(customer: Customer) -> VirtualAccount:
 
 @transaction.atomic
 def create_invoice(business: Business, *, amount: int, customer: Customer | None, description: str = "",
-                   due_date=None, created_by=None, send: bool = True) -> Invoice:
+                   due_date=None, created_by=None, send: bool = True, record_only: bool = False) -> Invoice:
+    """`record_only`: a debt record (credit sale) that isn't sent, so it doesn't need the payout account yet."""
     if amount < MIN_INVOICE:
         raise InvoiceError("The smallest invoice is ₦100")
     if business.status == Business.Status.SUSPENDED:
         raise InvoiceError("This business is suspended. Contact Landed support.")
-    if not business.can_receive_payments:
+    if not business.can_receive_payments and not (record_only and not send):
         # otherwise the customer gets an invoice they can't pay
         raise InvoiceError("Add the bank account you want to be paid into first. It takes a minute.")
     locked = Business.objects.select_for_update().get(pk=business.pk)

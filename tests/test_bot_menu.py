@@ -53,8 +53,8 @@ def test_unpaid_then_remind(seller):
     b, u = seller
     create_invoice(b, amount=500_000, customer=find_or_create_customer(b, "Kemi", "08035550000"), send=False)
     handle(u, "menu")
-    r = handle(u, "3")
-    assert "1. Kemi, INV-101: ₦5,000" in r
+    r = handle(u, "5")
+    assert "1. Kemi: ₦5,000" in r
     r = handle(u, "1")
     assert "1. Send a reminder" in r
     assert "Reminder sent to Kemi" in handle(u, "1")
@@ -65,10 +65,10 @@ def test_customer_lookup_and_reset(seller):
     b, u = seller
     create_invoice(b, amount=700_000, customer=find_or_create_customer(b, "Chinedu Eze"), send=False)
     handle(u, "menu")
-    assert "1. Chinedu Eze" in handle(u, "4")
+    assert "1. Chinedu Eze" in handle(u, "6")
     r = handle(u, "chin")
     assert "*Chinedu Eze*" in r and "Owes you: ₦7,000" in r
-    assert "Who is it for" in handle(u, "1")
+    assert "How much is Chinedu Eze's invoice" in handle(u, "1")  # 1 = new invoice for this customer
     assert handle(u, "0") == MENU  # 0 always goes home
 
 
@@ -80,7 +80,7 @@ def test_session_expires(seller):
     b, u = seller
     handle(u, "1")
     BotSession.objects.filter(phone=u.phone).update(updated_at=timezone.now() - timedelta(minutes=30))
-    assert "Today so far" in handle(u, "2")  # back at the main menu, 2 = today
+    assert "*Summary*" in handle(u, "4")  # back at the main menu, 4 = summary
 
 
 def test_bot_new_invoice_needs_payout_account(db):

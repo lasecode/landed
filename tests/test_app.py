@@ -160,7 +160,7 @@ def test_whatsapp_bot_end_to_end(seller):
     wa("2348030000001", "invoice tunde 5000 for oil")
     assert sent()[-2][1] == "2348031112222"  # "tunde" found Tunde's saved number
     wa("2348030000001", "today")
-    assert "Today so far" in sent()[-1][2][0]
+    assert "*Today*" in sent()[-1][2][0] and "Still owed to you" in sent()[-1][2][0]
     n = len(sent())
     wa("2348099999999", "today")  # a stranger gets a short intro, not the seller menu
     assert len(sent()) == n + 1 and "Reply *join*" in sent()[-1][2][0]

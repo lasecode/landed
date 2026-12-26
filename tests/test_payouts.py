@@ -71,5 +71,6 @@ def test_payouts_page_and_overview(owner_client, seller):
 def test_bot_option_7(seller):
     b, u, p = _paid(seller)
     handle(u, "menu")
-    r = handle(u, "7")
+    handle(u, "8")
+    r = handle(u, "3")
     assert "on its way to" in r and "expected by" in r
